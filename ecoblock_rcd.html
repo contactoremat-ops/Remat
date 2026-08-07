@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReMat — Residuos de Construcción en Bloques Sostenibles</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --verde-principal: #2D6A4F;
+            --verde-oscuro: #1B4332;
+            --verde-claro: #52B788;
+            --verde-pastel: #D8F3DC;
+            --gris-concreto: #495057;
+            --gris-claro: #F8F9FA;
+            --tierra: #BC6C25;
+            --tierra-clara: #DDA15E;
+            --blanco: #FFFFFF;
+            --negro: #1A1A1A;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--negro);
+            line-height: 1.6;
+            background: var(--blanco);
+            overflow-x: hidden;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        .navbar.scrolled { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .nav-container {
+            max-width: 1200px; margin: 0 auto; padding: 0 24px;
+            display: flex; align-items: center; justify-content: space-between; height: 72px;
+        }
+        .logo {
+            display: flex; align-items: center; gap: 10px;
+            font-weight: 800; font-size: 1.3rem; color: var(--verde-oscuro); text-decoration: none;
+        }
+        .logo i { color: var(--verde-principal); font-size: 1.5rem; }
+        .nav-links {
+            display: flex; gap: 32px; list-style: none;
+        }
+        .nav-links a {
+            text-decoration: none; color: var(--gris-concreto); font-weight: 500; font-size: 0.9rem;
+            transition: color 0.3s ease; position: relative;
+        }
+        .nav-links a:hover { color: var(--verde-principal); }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px;
+            background: var(--verde-principal); transition: width 0.3s ease;
+        }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-cta {
+            background: var(--verde-principal); color: var(--blanco) !important;
+            padding: 10px 22px; border-radius: 8px; font-weight: 600;
+            transition: all 0.3s ease; text-decoration: none;
+        }
+        .nav-cta:hover { background: var(--verde-oscuro); transform: translateY(-2px); }
+        .nav-cta::after { display: none !important; }
+        .menu-toggle {
+            display: none; background: none; border: none; font-size: 1.5rem;
+            color: var(--verde-oscuro); cursor: pointer;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh; display: flex; align-items: center;
+            padding: 100px 24px 60px;
+            background: linear-gradient(135deg, var(--verde-pastel) 0%, #E9F5EC 50%, var(--gris-claro) 100%);
+            position: relative; overflow: hidden;
+        }
+        .hero::before {
+            content: ''; position: absolute; top: -50%; right: -20%; width: 80%; height: 150%;
+            background: radial-gradient(circle, rgba(82,183,136,0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero-container {
+            max-width: 1200px; margin: 0 auto;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; width: 100%;
+        }
+        .hero-content { animation: fadeInUp 1s ease; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(45,106,79,0.1); color: var(--verde-principal);
+            padding: 8px 16px; border-radius: 50px; font-size: 0.85rem; font-weight: 600; margin-bottom: 24px;
+        }
+        .hero h1 { font-size: 3.2rem; font-weight: 800; color: var(--verde-oscuro); line-height: 1.1; margin-bottom: 20px; }
+        .hero h1 span { color: var(--verde-principal); }
+        .hero-subtitle { font-size: 1.25rem; color: var(--gris-concreto); margin-bottom: 32px; max-width: 480px; font-weight: 400; }
+        .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 16px 32px; border-radius: 12px; font-weight: 600; font-size: 1rem;
+            text-decoration: none; transition: all 0.3s ease; cursor: pointer; border: none;
+        }
+        .btn-primary {
+            background: var(--verde-principal); color: var(--blanco);
+            box-shadow: 0 4px 15px rgba(45,106,79,0.3);
+        }
+        .btn-primary:hover { background: var(--verde-oscuro); transform: translateY(-3px); box-shadow: 0 8px 25px rgba(45,106,79,0.4); }
+        .btn-secondary { background: var(--blanco); color: var(--verde-oscuro); border: 2px solid var(--verde-principal); }
+        .btn-secondary:hover { background: var(--verde-principal); color: var(--blanco); transform: translateY(-3px); }
+
+        .hero-img {
+            display: flex; align-items: center; justify-content: center;
+            animation: fadeIn 1.2s ease 0.3s both;
+        }
+        .hero-img img {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            object-fit: contain;
+        }
+
+        /* ===== SECTIONS ===== */
+        section { padding: 100px 24px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .section-header { text-align: center; max-width: 700px; margin: 0 auto 60px; }
+        .section-tag {
+            display: inline-block; color: var(--verde-principal); font-weight: 700; font-size: 0.85rem;
+            text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px;
+        }
+        .section-title { font-size: 2.4rem; font-weight: 800; color: var(--verde-oscuro); margin-bottom: 16px; line-height: 1.2; }
+        .section-desc { color: var(--gris-concreto); font-size: 1.1rem; }
+
+        /* ===== PROBLEMA ===== */
+        .problema { background: var(--blanco); }
+        .problema-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+        .stat-card {
+            background: linear-gradient(135deg, var(--verde-principal), var(--verde-claro));
+            color: var(--blanco); padding: 40px; border-radius: 20px; text-align: center;
+            box-shadow: 0 20px 40px rgba(45,106,79,0.2); animation: fadeInUp 0.8s ease;
+        }
+        .stat-number { font-size: 4rem; font-weight: 800; display: block; line-height: 1; }
+        .stat-label { font-size: 1.1rem; opacity: 0.95; margin-top: 8px; display: block; }
+        .stat-source { font-size: 0.8rem; opacity: 0.8; margin-top: 16px; font-style: italic; }
+        .impactos-list { list-style: none; display: grid; gap: 16px; }
+        .impactos-list li {
+            display: flex; align-items: flex-start; gap: 16px; padding: 16px 20px;
+            background: var(--gris-claro); border-radius: 12px; border-left: 4px solid var(--tierra);
+            transition: all 0.3s ease;
+        }
+        .impactos-list li:hover { transform: translateX(8px); box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .impactos-list i { color: var(--tierra); font-size: 1.2rem; margin-top: 2px; }
+        .impactos-list strong { color: var(--verde-oscuro); }
+
+        /* ===== SOLUCION ===== */
+        .solucion { background: linear-gradient(180deg, var(--gris-claro) 0%, var(--blanco) 100%); }
+        .solucion-content { text-align: center; max-width: 800px; margin: 0 auto 50px; }
+        .proceso-flow {
+            display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 40px 0;
+        }
+        .flow-step {
+            background: var(--verde-principal); color: var(--blanco); padding: 10px 18px;
+            border-radius: 8px; font-weight: 600; font-size: 0.9rem; white-space: nowrap;
+        }
+        .flow-arrow { color: var(--verde-claro); font-size: 1.2rem; }
+
+        /* ===== COMO FUNCIONA ===== */
+        .como-funciona { background: var(--blanco); }
+        .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .step-card {
+            background: var(--gris-claro); padding: 36px 28px; border-radius: 20px; text-align: center;
+            transition: all 0.4s ease; position: relative; overflow: hidden;
+        }
+        .step-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, var(--verde-principal), var(--verde-claro));
+            transform: scaleX(0); transition: transform 0.4s ease;
+        }
+        .step-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .step-card:hover::before { transform: scaleX(1); }
+        .step-number {
+            width: 56px; height: 56px; background: linear-gradient(135deg, var(--verde-principal), var(--verde-claro));
+            color: var(--blanco); border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; font-weight: 800; margin: 0 auto 20px;
+        }
+        .step-card h3 { font-size: 1.2rem; color: var(--verde-oscuro); margin-bottom: 10px; }
+        .step-card p { color: var(--gris-concreto); font-size: 0.95rem; line-height: 1.6; }
+
+        /* ===== FORMULARIO ===== */
+        .formulario-seccion {
+            background: linear-gradient(135deg, var(--verde-oscuro) 0%, var(--verde-principal) 100%);
+            color: var(--blanco); position: relative; overflow: hidden;
+        }
+        .formulario-seccion::before {
+            content: ''; position: absolute; top: -50%; left: -20%; width: 60%; height: 150%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .formulario-seccion .section-title { color: var(--blanco); }
+        .formulario-seccion .section-desc { color: rgba(255,255,255,0.85); }
+        .form-container {
+            background: var(--blanco); color: var(--negro); border-radius: 24px;
+            padding: 48px; max-width: 800px; margin: 0 auto;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3); position: relative;
+        }
+        .form-group { margin-bottom: 24px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        label { display: block; font-weight: 600; font-size: 0.9rem; color: var(--verde-oscuro); margin-bottom: 8px; }
+        label .required { color: #E63946; }
+        input, select, textarea {
+            width: 100%; padding: 14px 16px; border: 2px solid #E9ECEF; border-radius: 10px;
+            font-family: inherit; font-size: 1rem; transition: all 0.3s ease; background: var(--gris-claro);
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none; border-color: var(--verde-principal); background: var(--blanco);
+            box-shadow: 0 0 0 4px rgba(45,106,79,0.1);
+        }
+        textarea { resize: vertical; min-height: 100px; }
+        .radio-group { display: flex; gap: 20px; flex-wrap: wrap; }
+        .radio-option { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 8px 0; }
+        .radio-option input[type="radio"] { width: auto; accent-color: var(--verde-principal); }
+        .file-upload {
+            border: 2px dashed var(--verde-claro); border-radius: 12px; padding: 24px;
+            text-align: center; cursor: pointer; transition: all 0.3s ease; background: var(--gris-claro);
+        }
+        .file-upload:hover { border-color: var(--verde-principal); background: var(--verde-pastel); }
+        .file-upload i { font-size: 2rem; color: var(--verde-principal); margin-bottom: 8px; }
+        .file-upload p { color: var(--gris-concreto); font-size: 0.9rem; }
+        .file-upload input { display: none; }
+        .form-section-title {
+            font-size: 1.1rem; font-weight: 700; color: var(--verde-oscuro);
+            margin: 32px 0 20px; padding-bottom: 10px; border-bottom: 2px solid var(--verde-pastel);
+        }
+        .form-section-title:first-child { margin-top: 0; }
+        .submit-btn { width: 100%; padding: 18px; font-size: 1.1rem; margin-top: 16px; }
+        .success-message { display: none; text-align: center; padding: 60px 40px; }
+        .success-message i { font-size: 4rem; color: var(--verde-principal); margin-bottom: 20px; }
+        .success-message h3 { font-size: 1.8rem; color: var(--verde-oscuro); margin-bottom: 12px; }
+        .success-message p { color: var(--gris-concreto); font-size: 1.05rem; }
+
+        /* ===== IMPACTO ===== */
+        .impacto { background: var(--gris-claro); }
+        .impacto-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+        .impacto-card {
+            background: var(--blanco); padding: 36px 24px; border-radius: 20px; text-align: center;
+            transition: all 0.4s ease; border-bottom: 4px solid transparent;
+        }
+        .impacto-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); border-bottom-color: var(--verde-principal); }
+        .impacto-icon {
+            width: 72px; height: 72px; background: linear-gradient(135deg, var(--verde-pastel), #E9F5EC);
+            border-radius: 20px; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px; font-size: 1.8rem; color: var(--verde-principal);
+        }
+        .impacto-card h3 { font-size: 1.15rem; color: var(--verde-oscuro); margin-bottom: 10px; }
+        .impacto-card p { color: var(--gris-concreto); font-size: 0.95rem; line-height: 1.6; }
+
+        /* ===== OBJETIVO ===== */
+        .objetivo {
+            background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-principal));
+            color: var(--blanco); text-align: center; position: relative; overflow: hidden;
+        }
+        .objetivo::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+        .objetivo .container { position: relative; z-index: 1; }
+        .objetivo-quote { font-size: 1.4rem; font-weight: 500; max-width: 800px; margin: 0 auto 40px; line-height: 1.7; font-style: italic; }
+        .meta-card {
+            background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: 20px;
+            padding: 40px; max-width: 500px; margin: 0 auto; border: 1px solid rgba(255,255,255,0.2);
+        }
+        .meta-number { font-size: 3.5rem; font-weight: 800; color: var(--tierra-clara); display: block; }
+        .meta-label { font-size: 1.1rem; opacity: 0.9; }
+        .meta-note { font-size: 0.85rem; opacity: 0.7; margin-top: 12px; font-style: italic; }
+
+        /* ===== CONTACTO ===== */
+        .contacto { background: var(--blanco); }
+        .contacto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 700px; margin: 0 auto; }
+        .contacto-card {
+            background: var(--gris-claro); padding: 36px; border-radius: 20px; text-align: center;
+            transition: all 0.3s ease;
+        }
+        .contacto-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        .contacto-icon {
+            width: 64px; height: 64px; background: linear-gradient(135deg, var(--verde-principal), var(--verde-claro));
+            border-radius: 16px; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px; font-size: 1.5rem; color: var(--blanco);
+        }
+        .contacto-card h3 { color: var(--verde-oscuro); margin-bottom: 8px; }
+        .contacto-card p { color: var(--gris-concreto); margin-bottom: 16px; }
+        .contacto-btn {
+            display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px;
+            border-radius: 10px; font-weight: 600; text-decoration: none; transition: all 0.3s ease;
+        }
+        .contacto-btn.wa { background: #25D366; color: var(--blanco); }
+        .contacto-btn.wa:hover { background: #128C7E; transform: translateY(-2px); }
+        .contacto-btn.email { background: var(--verde-principal); color: var(--blanco); }
+        .contacto-btn.email:hover { background: var(--verde-oscuro); transform: translateY(-2px); }
+
+        /* ===== WHATSAPP FLOAT ===== */
+        .wa-float {
+            position: fixed; bottom: 24px; right: 24px; z-index: 999;
+        }
+        .wa-float-btn {
+            display: flex; align-items: center; gap: 10px; background: #25D366; color: var(--blanco);
+            padding: 16px 24px; border-radius: 50px; text-decoration: none; font-weight: 600;
+            box-shadow: 0 8px 25px rgba(37,211,102,0.4); transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+        .wa-float-btn:hover { background: #128C7E; transform: translateY(-3px); box-shadow: 0 12px 35px rgba(37,211,102,0.5); }
+        .wa-float-btn i { font-size: 1.4rem; }
+
+        /* ===== FOOTER ===== */
+        footer { background: var(--verde-oscuro); color: var(--blanco); padding: 40px 24px; text-align: center; }
+        footer p { opacity: 0.8; font-size: 0.9rem; }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 8px 25px rgba(37,211,102,0.4); }
+            50% { box-shadow: 0 8px 35px rgba(37,211,102,0.6); }
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-on-scroll { opacity: 0; transform: translateY(30px); transition: all 0.8s ease; }
+        .animate-on-scroll.visible { opacity: 1; transform: translateY(0); }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 992px) {
+            .hero-container { grid-template-columns: 1fr; text-align: center; }
+            .hero-content { order: 1; }
+            .hero-img { order: 0; }
+            .hero h1 { font-size: 2.4rem; }
+            .hero-subtitle { margin: 0 auto 32px; }
+            .hero-buttons { justify-content: center; }
+            .problema-grid { grid-template-columns: 1fr; }
+            .steps-grid { grid-template-columns: repeat(2, 1fr); }
+            .impacto-grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-links {
+                display: none; position: absolute; top: 72px; left: 0; right: 0;
+                background: var(--blanco); flex-direction: column; padding: 24px; gap: 16px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            }
+            .nav-links.active { display: flex; }
+            .menu-toggle { display: block; }
+            .contacto-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 576px) {
+            section { padding: 60px 20px; }
+            .hero h1 { font-size: 2rem; }
+            .section-title { font-size: 1.8rem; }
+            .steps-grid { grid-template-columns: 1fr; }
+            .impacto-grid { grid-template-columns: 1fr; }
+            .form-container { padding: 28px 20px; }
+            .form-row { grid-template-columns: 1fr; }
+            .stat-number { font-size: 3rem; }
+            .wa-float-btn span { display: none; }
+            .wa-float-btn { padding: 16px; border-radius: 50%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#inicio" class="logo">
+                <i class="fas fa-cubes"></i>
+                ReMat
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#inicio">Inicio</a></li>
+                <li><a href="#problema">El problema</a></li>
+                <li><a href="#solucion">Nuestra solución</a></li>
+                <li><a href="#proceso">Proceso</a></li>
+                <li><a href="#formulario">Solicitar recolección</a></li>
+                <li><a href="#impacto">Impacto</a></li>
+                <li><a href="#contacto">Contacto</a></li>
+            </ul>
+            <a href="#formulario" class="nav-cta">Solicitar recolección</a>
+            <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="inicio">
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <i class="fas fa-leaf"></i>
+                    Economía circular en Cajicá, Cundinamarca
+                </div>
+                <h1>ReMat</h1>
+                <p class="hero-subtitle">Transformamos residuos de construcción en soluciones sostenibles. Recolectamos, clasificamos y convertimos escombros en bloques ecológicos de alta calidad.</p>
+                <div class="hero-buttons">
+                    <a href="#formulario" class="btn btn-primary">
+                        <i class="fas fa-truck"></i>
+                        Solicitar recolección
+                    </a>
+                    <a href="#proceso" class="btn btn-secondary">
+                        <i class="fas fa-recycle"></i>
+                        Conoce nuestro proceso
+                    </a>
+                </div>
+            </div>
+            <div class="hero-img">
+                <img src="https://cdn.oreateai.com/aiimage/upload/8ab5a0b6340e7234e1798375/4a95f73c1a822868ce6eb369371f34fe.png" alt="Bloque de concreto ReMat">
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PROBLEMA ===== -->
+    <section class="problema" id="problema">
+        <div class="container">
+            <div class="section-header animate-on-scroll">
+                <span class="section-tag">El problema</span>
+                <h2 class="section-title">Los residuos de construcción en Colombia</h2>
+                <p class="section-desc">Cada año se generan millones de toneladas de RCD que podrían tener un segundo ciclo de vida.</p>
+            </div>
+            <div class="problema-grid">
+                <div class="problema-visual animate-on-scroll">
+                    <div class="stat-card">
+                        <span class="stat-number">22M</span>
+                        <span class="stat-label">toneladas de RCD generadas<br>aproximadamente al año en Colombia</span>
+                        <p class="stat-source">Fuente: Ministerio de Ambiente y Desarrollo Sostenible — Cifra de referencia</p>
+                    </div>
+                </div>
+                <div class="animate-on-scroll">
+                    <ul class="impactos-list">
+                        <li><i class="fas fa-exclamation-triangle"></i><div><strong>Disposición inadecuada</strong><br>Una gran proporción de RCD termina en vertederos o lugares no autorizados.</div></li>
+                        <li><i class="fas fa-seedling"></i><div><strong>Contaminación del suelo</strong><br>Los escombros liberan sustancias que afectan la calidad del suelo y subsuelo.</div></li>
+                        <li><i class="fas fa-image"></i><div><strong>Afectación del paisaje</strong><br>Montañas de escombros deterioran el espacio público y el entorno urbano.</div></li>
+                        <li><i class="fas fa-trash-restore"></i><div><strong>Pérdida de materiales</strong><br>Se desechan materiales aprovechables que podrían reincorporarse a la cadena productiva.</div></li>
+                        <li><i class="fas fa-mountain"></i><div><strong>Mayor extracción</strong><br>Se incrementa el consumo de materias primas naturales innecesariamente.</div></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SOLUCION ===== -->
+    <section class="solucion" id="solucion">
+        <div class="container">
+            <div class="solucion-content animate-on-scroll">
+                <span class="section-tag">Nuestra solución</span>
+                <h2 class="section-title">De residuo a recurso</h2>
+                <p class="section-desc">ReMat conecta a personas y empresas que necesitan retirar sus residuos de construcción con un sistema organizado de recolección y aprovechamiento.</p>
+            </div>
+            <div class="animate-on-scroll">
+                <div class="proceso-flow">
+                    <div class="flow-step">Recolección</div>
+                    <i class="fas fa-arrow-right flow-arrow"></i>
+                    <div class="flow-step">Clasificación</div>
+                    <i class="fas fa-arrow-right flow-arrow"></i>
+                    <div class="flow-step">Separación</div>
+                    <i class="fas fa-arrow-right flow-arrow"></i>
+                    <div class="flow-step">Trituración</div>
+                    <i class="fas fa-arrow-right flow-arrow"></i>
+                    <div class="flow-step">Tamizado</div>
+                    <i class="fas fa-arrow-right flow-arrow"></i>
+                    <div class="flow-step">Procesamiento</div>
+                    <i class="fas fa-arrow-right flow-arrow"></i>
+                    <div class="flow-step">Bloques</div>
+                </div>
+                <p style="text-align: center; color: var(--gris-concreto); margin-top: 20px; font-style: italic;">
+                    El objetivo es convertir un residuo en una nueva materia prima y promover la economía circular.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== COMO FUNCIONA ===== -->
+    <section class="como-funciona" id="proceso">
+        <div class="container">
+            <div class="section-header animate-on-scroll">
+                <span class="section-tag">¿Cómo funciona?</span>
+                <h2 class="section-title">Proceso paso a paso</h2>
+                <p class="section-desc">Te acompañamos desde la solicitud hasta la transformación de tus residuos.</p>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card animate-on-scroll">
+                    <div class="step-number">1</div>
+                    <h3>Solicita</h3>
+                    <p>Registra tus datos y la información de los escombros que necesitas retirar.</p>
+                </div>
+                <div class="step-card animate-on-scroll">
+                    <div class="step-number">2</div>
+                    <h3>Programamos</h3>
+                    <p>Analizamos tu solicitud y coordinamos fecha y hora de recolección.</p>
+                </div>
+                <div class="step-card animate-on-scroll">
+                    <div class="step-number">3</div>
+                    <h3>Recolectamos</h3>
+                    <p>Nuestro vehículo recoge los RCD en el lugar indicado.</p>
+                </div>
+                <div class="step-card animate-on-scroll">
+                    <div class="step-number">4</div>
+                    <h3>Clasificamos</h3>
+                    <p>Se separan materiales aprovechables de materiales no aptos.</p>
+                </div>
+                <div class="step-card animate-on-scroll">
+                    <div class="step-number">5</div>
+                    <h3>Procesamos</h3>
+                    <p>El material aprovechable se tritura, tamiza y prepara.</p>
+                </div>
+                <div class="step-card animate-on-scroll">
+                    <div class="step-number">6</div>
+                    <h3>Transformamos</h3>
+                    <p>El material procesado se convierte en materia prima para bloques sostenibles.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FORMULARIO ===== -->
+    <section class="formulario-seccion" id="formulario">
+        <div class="container">
+            <div class="section-header animate-on-scroll">
+                <span class="section-tag">Solicitud</span>
+                <h2 class="section-title">Programa tu recolección</h2>
+                <p class="section-desc">Completa el formulario y nos pondremos en contacto contigo para confirmar los detalles.</p>
+            </div>
+            <div class="form-container animate-on-scroll">
+                <form id="recoleccionForm">
+                    <div class="form-section-title"><i class="fas fa-user"></i> Datos del cliente</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nombre completo <span class="required">*</span></label>
+                            <input type="text" name="nombre" required placeholder="Tu nombre completo">
+                        </div>
+                        <div class="form-group">
+                            <label>Teléfono / celular <span class="required">*</span></label>
+                            <input type="tel" name="telefono" required placeholder="300 000 0000">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Correo electrónico</label>
+                        <input type="email" name="email" placeholder="correo@ejemplo.com">
+                    </div>
+
+                    <div class="form-section-title"><i class="fas fa-map-marker-alt"></i> Ubicación de la recolección</div>
+                    <div class="form-group">
+                        <label>Dirección donde se encuentran los RCD <span class="required">*</span></label>
+                        <input type="text" name="direccion" required placeholder="Calle, carrera, número">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Municipio <span class="required">*</span></label>
+                            <input type="text" name="municipio" value="Cajicá, Cundinamarca" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Barrio o sector</label>
+                            <input type="text" name="barrio" placeholder="Nombre del barrio">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Punto de referencia</label>
+                        <input type="text" name="referencia" placeholder="Cerca a... / Frente a...">
+                    </div>
+
+                    <div class="form-section-title"><i class="fas fa-dumpster"></i> Información de los residuos</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tipo de RCD <span class="required">*</span></label>
+                            <select name="tipo_rcd" required>
+                                <option value="">Selecciona un tipo</option>
+                                <option value="concreto">Concreto</option>
+                                <option value="ladrillo">Ladrillo</option>
+                                <option value="mortero">Mortero</option>
+                                <option value="ceramica">Cerámica</option>
+                                <option value="mezcla">Mezcla de concreto y ladrillo</option>
+                                <option value="otro">Otro</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Cantidad aproximada <span class="required">*</span></label>
+                            <select name="cantidad" required>
+                                <option value="">Selecciona una opción</option>
+                                <option value="menos1">Menos de 1 m³</option>
+                                <option value="1a2">1 – 2 m³</option>
+                                <option value="3a4">3 – 4 m³</option>
+                                <option value="5a7">5 – 7 m³</option>
+                                <option value="mas7">Más de 7 m³</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>¿Los residuos están separados?</label>
+                            <div class="radio-group">
+                                <label class="radio-option"><input type="radio" name="separados" value="si"> Sí</label>
+                                <label class="radio-option"><input type="radio" name="separados" value="no" checked> No</label>
+                                <label class="radio-option"><input type="radio" name="separados" value="parcial"> Parcialmente</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>¿Se requiere cargue?</label>
+                            <div class="radio-group">
+                                <label class="radio-option"><input type="radio" name="cargue" value="si"> Sí</label>
+                                <label class="radio-option"><input type="radio" name="cargue" value="no" checked> No</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha preferida para la recolección <span class="required">*</span></label>
+                        <input type="date" name="fecha" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Observaciones</label>
+                        <textarea name="observaciones" placeholder="Información adicional que nos ayude a coordinar mejor la recolección..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-camera"></i> Evidencia fotográfica</label>
+                        <div class="file-upload" onclick="document.getElementById('fotoRCD').click()">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p><strong>Sube una fotografía de los RCD</strong></p>
+                            <p style="font-size: 0.8rem; margin-top: 4px;">Esto nos ayuda a estimar volumen, tipo de material y condiciones de acceso</p>
+                            <input type="file" id="fotoRCD" name="foto" accept="image/*">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary submit-btn">
+                        <i class="fas fa-paper-plane"></i> Solicitar recolección
+                    </button>
+                </form>
+                <div class="success-message" id="successMessage">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>¡Solicitud recibida!</h3>
+                    <p>Nuestro equipo revisará la información y se comunicará contigo para confirmar la recolección y el costo del servicio.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== IMPACTO ===== -->
+    <section class="impacto" id="impacto">
+        <div class="container">
+            <div class="section-header animate-on-scroll">
+                <span class="section-tag">Impacto</span>
+                <h2 class="section-title">Construyendo un futuro mejor</h2>
+                <p class="section-desc">Nuestro trabajo genera beneficios en múltiples dimensiones.</p>
+            </div>
+            <div class="impacto-grid">
+                <div class="impacto-card animate-on-scroll">
+                    <div class="impacto-icon"><i class="fas fa-recycle"></i></div>
+                    <h3>Economía circular</h3>
+                    <p>Los residuos vuelven al ciclo productivo como nuevos materiales de construcción.</p>
+                </div>
+                <div class="impacto-card animate-on-scroll">
+                    <div class="impacto-icon"><i class="fas fa-leaf"></i></div>
+                    <h3>Ambiental</h3>
+                    <p>Menor disposición inadecuada de RCD y reducción de la huella ecológica.</p>
+                </div>
+                <div class="impacto-card animate-on-scroll">
+                    <div class="impacto-icon"><i class="fas fa-hard-hat"></i></div>
+                    <h3>Construcción sostenible</h3>
+                    <p>Aprovechamiento de materiales reciclados en nuevos proyectos constructivos.</p>
+                </div>
+                <div class="impacto-card animate-on-scroll">
+                    <div class="impacto-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3>Económico</h3>
+                    <p>Generación de nuevas oportunidades de negocio y empleo en la región.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== OBJETIVO ===== -->
+    <section class="objetivo" id="objetivo">
+        <div class="container">
+            <div class="animate-on-scroll">
+                <span class="section-tag" style="color: var(--tierra-clara);">Nuestro objetivo</span>
+                <p class="objetivo-quote">"Aprovechar los residuos de construcción y demolición para transformarlos en nuevos materiales, reduciendo su impacto ambiental y promoviendo una construcción más sostenible."</p>
+                <div class="meta-card">
+                    <span class="meta-number">500</span>
+                    <span class="meta-label">toneladas de RCD aprovechadas<br>durante el primer año</span>
+                    <p class="meta-note">Meta proyectada del proyecto ReMat</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CONTACTO ===== -->
+    <section class="contacto" id="contacto">
+        <div class="container">
+            <div class="section-header animate-on-scroll">
+                <span class="section-tag">Atención al cliente</span>
+                <h2 class="section-title">¿Tienes preguntas?</h2>
+                <p class="section-desc">Estamos aquí para ayudarte. Escríbenos por WhatsApp o correo electrónico.</p>
+            </div>
+            <div class="contacto-grid">
+                <div class="contacto-card animate-on-scroll">
+                    <div class="contacto-icon"><i class="fab fa-whatsapp"></i></div>
+                    <h3>WhatsApp</h3>
+                    <p>+57 301 909 3868</p>
+                    <a href="https://wa.me/573019093868?text=Hola%2C%20tengo%20escombros%20y%20quisiera%20programar%20una%20recolecci%C3%B3n." target="_blank" rel="noopener" class="contacto-btn wa">
+                        <i class="fab fa-whatsapp"></i> Programar recolección por WhatsApp
+                    </a>
+                </div>
+                <div class="contacto-card animate-on-scroll">
+                    <div class="contacto-icon"><i class="fas fa-envelope"></i></div>
+                    <h3>Correo electrónico</h3>
+                    <p>Contacto.remat@gmail.com</p>
+                    <a href="mailto:Contacto.remat@gmail.com" class="contacto-btn email">
+                        <i class="fas fa-envelope"></i> Enviar correo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <p>© 2025 ReMat. Todos los derechos reservados. Cajicá, Cundinamarca, Colombia.</p>
+    </footer>
+
+    <!-- ===== WHATSAPP FLOTANTE ===== -->
+    <div class="wa-float">
+        <a href="https://wa.me/573019093868?text=Hola%2C%20tengo%20escombros%20y%20quisiera%20programar%20una%20recolecci%C3%B3n." target="_blank" rel="noopener" class="wa-float-btn" aria-label="Programar recolección por WhatsApp">
+            <i class="fab fa-whatsapp"></i>
+            <span>Programar recolección por WhatsApp</span>
+        </a>
+    </div>
+
+    <script>
+        // ===== MENU & NAVBAR =====
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            const icon = menuToggle.querySelector('i');
+            icon.classList.toggle('fa-bars'); icon.classList.toggle('fa-times');
+        });
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                const icon = menuToggle.querySelector('i');
+                icon.classList.add('fa-bars'); icon.classList.remove('fa-times');
+            });
+        });
+
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // ===== SCROLL ANIMATIONS =====
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+        document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+
+        // ===== FORMULARIO =====
+        const form = document.getElementById('recoleccionForm');
+        const successMessage = document.getElementById('successMessage');
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            form.style.display = 'none';
+            successMessage.style.display = 'block';
+            successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+
+    </script>
+</body>
+</html>
